@@ -8,6 +8,11 @@
 
   document.body.classList.add('is-loading');
 
+  /* the follow CTA repeats the follower count from the stats block */
+  const followers = $('.stat [data-suffix]');
+  const followOut = $('.follow__text b');
+  if (followers && followOut) followOut.textContent = followers.dataset.count + followers.dataset.suffix;
+
   /* ---------- smooth scroll ---------- */
   let lenis = null;
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
@@ -302,11 +307,12 @@
   function setupCounters(instant) {
     $$('[data-count]').forEach((el) => {
       const end = +el.dataset.count;
-      if (instant) { el.textContent = end; return; }
+      const suffix = el.dataset.suffix || '';
+      if (instant) { el.textContent = end + suffix; return; }
       const o = { v: 0 };
       ScrollTrigger.create({
         trigger: el, start: 'top 85%', once: true,
-        onEnter: () => gsap.to(o, { v: end, duration: 2, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v)) }),
+        onEnter: () => gsap.to(o, { v: end, duration: 2, ease: 'power3.out', onUpdate: () => (el.textContent = Math.round(o.v) + suffix) }),
       });
     });
   }
