@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,6 +45,7 @@
       <a href="#historia">Historia</a>
       <a href="#cortes">Cortes</a>
       <a href="#servicios">Servicios</a>
+      <a href="#masterclass">Masterclass</a>
     </nav>
     <a href="#agenda" class="btn btn--gold btn--sm">Agenda tu hora</a>
   </header>
@@ -284,16 +285,75 @@
       <a href="https://www.instagram.com/barber.chirino/" target="_blank" rel="noopener" class="btn btn--gold">Seguir a @barber.chirino</a>
     </section>
 
+    <!-- MASTERCLASS -->
+    <section class="master" id="masterclass">
+      <div class="master__intro container">
+        <div class="master__poster-wrap">
+          <figure class="master__poster">
+            <img src="assets/img/workshop-basclipper.jpg" alt="Afiche: Workshop demostrativo y guía en modelo real con Basclipper en Akron Barber Club, miércoles 28 de octubre" loading="lazy">
+          </figure>
+        </div>
+        <div class="master__copy" data-reveal>
+          <p class="eyebrow">Capítulo 06 · Miércoles 28 de octubre</p>
+          <h2 class="h2">Clase con <span class="brush gold-text">Basclipper</span></h2>
+          <p class="lead">Bastián Riveros, <b>@basclipper</b>, llegó a Akron Barber Club con un workshop demostrativo y una guía en modelo real. Simón estuvo ahí: escuchó, miró de cerca y, al final, también cortó.</p>
+          <ul class="master__creds">
+            <li><b>54 mil+</b><span>seguidores</span></li>
+            <li><b>6 años</b><span>educando</span></li>
+            <li><b>Templo</b><span>fundador</span></li>
+            <li><b>Estructura</b><span>su libro</span></li>
+          </ul>
+          <a href="https://www.instagram.com/basclipper/" target="_blank" rel="noopener" class="btn btn--ghost"><svg><use href="#ig"/></svg>Ver a @basclipper</a>
+        </div>
+      </div>
+
+      <div class="master__stage">
+        <div class="master__rail" aria-hidden="true">
+          <span class="is-on">I · Enseñó</span><span>II · Cortó</span><span>III · A la silla</span>
+          <i class="master__rail-fill"></i>
+        </div>
+        <article class="act">
+          <div class="act__img"><img src="assets/img/akron-mentor.jpg" alt="La clase en Akron: explicación mientras los alumnos graban" loading="lazy"></div>
+          <div class="act__text">
+            <span class="act__n">I</span>
+            <h3>Primero, enseñó.</h3>
+            <p>Técnica, estructura y el porqué de cada pasada. Todos atentos, con los celulares grabando cada detalle.</p>
+          </div>
+        </article>
+        <article class="act">
+          <div class="act__img"><img src="assets/img/akron-mullet.jpg" alt="Demostración en vivo: corte mullet en modelo real" loading="lazy"></div>
+          <div class="act__text">
+            <span class="act__n">II</span>
+            <h3>Después, cortó.</h3>
+            <p>Una demo en vivo sobre modelo real: el corte se construyó paso a paso frente a todos.</p>
+          </div>
+        </article>
+        <article class="act">
+          <div class="act__img"><img src="assets/img/akron-cortando.jpg" alt="Simón cortando a un cliente durante el workshop en Akron Barber Club" loading="lazy"></div>
+          <div class="act__text">
+            <span class="act__n">III</span>
+            <h3>Y después, les tocó a ellos.</h3>
+            <p>Los alumnos pasaron a la silla. Simón incluido: con 12 años, cortando en Akron junto a barberos de oficio.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="master__quote container">
+        <p class="scrub">“El conocimiento también es una <em>forma de servicio.</em>”</p>
+        <cite>— Akron Barber Club</cite>
+      </div>
+    </section>
+
     <!-- CREW -->
     <section class="crew container">
       <header class="crew__head" data-reveal>
-        <p class="eyebrow">Capítulo 06</p>
+        <p class="eyebrow">Capítulo 07</p>
         <h2 class="h2">Nadie aprende <span class="brush gold-text">solo</span></h2>
         <p class="lead">Akron Barber Club: la casa donde el proceso se vuelve oficio.</p>
       </header>
       <div class="crew__photos">
         <figure class="polaroid polaroid--1"><img src="assets/img/akron-equipo.jpg" alt="El equipo de Akron Barber Club con Barber Chirino" loading="lazy"><figcaption>La crew</figcaption></figure>
-        <figure class="polaroid polaroid--2"><img src="assets/img/akron-cortando.jpg" alt="Barber Chirino cortando a un cliente en Akron Barber Club" loading="lazy"><figcaption>Manos a la obra</figcaption></figure>
+        <figure class="polaroid polaroid--2"><img src="assets/img/despues-clase.jpg" alt="Simón después de la clase en Akron" loading="lazy"><figcaption>Después de la clase</figcaption></figure>
         <figure class="polaroid polaroid--3"><img src="assets/img/akron-cartel.jpg" alt="Barber Chirino junto a un barbero frente al cartel de Akron Barber Club" loading="lazy"><figcaption>Akron Barber Club</figcaption></figure>
       </div>
     </section>
@@ -389,6 +449,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>

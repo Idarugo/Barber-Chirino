@@ -245,6 +245,55 @@
     });
   });
 
+  /* ---------- masterclass: poster tilts in, then three pinned acts ---------- */
+  const poster = $('.master__poster');
+  gsap.fromTo(poster, { rotateY: -28, rotateX: 10, y: 120, scale: 0.9 }, {
+    rotateY: 0, rotateX: 0, y: 0, scale: 1, ease: 'none',
+    scrollTrigger: { trigger: '.master__intro', start: 'top bottom', end: 'center 55%', scrub: true },
+  });
+  if (matchMedia('(pointer: fine)').matches) {
+    const wrap = $('.master__poster-wrap');
+    wrap.addEventListener('pointermove', (e) => {
+      const r = wrap.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      gsap.to(poster, { rotateY: dx * 14, rotateX: -dy * 14, duration: 0.6, ease: 'power3', overwrite: 'auto' });
+    });
+    wrap.addEventListener('pointerleave', () => gsap.to(poster, { rotateY: 0, rotateX: 0, duration: 0.8, ease: 'power3' }));
+  }
+
+  const stage = $('.master__stage');
+  const acts = $$('.act', stage);
+  const railItems = $$('.master__rail span', stage);
+  stage.classList.add('is-pinned');
+  gsap.set(acts.slice(1), { autoAlpha: 0 });
+
+  const actsTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: stage, start: 'top top', end: '+=320%', pin: true, scrub: 1,
+      onUpdate: (s) => {
+        gsap.set('.master__rail-fill', { scaleX: s.progress });
+        const idx = Math.min(acts.length - 1, Math.floor(s.progress * acts.length));
+        railItems.forEach((r, j) => r.classList.toggle('is-on', j <= idx));
+      },
+    },
+  });
+  actsTl.from(acts[0].querySelector('.act__img img'), { scale: 1.25, duration: 1 })
+    .to({}, { duration: 0.4 });
+  acts.forEach((act, i) => {
+    if (!i) return;
+    const prev = acts[i - 1];
+    actsTl
+      .to(prev.querySelector('.act__text'), { y: -60, autoAlpha: 0, duration: 0.5 })
+      .to(prev.querySelector('.act__img img'), { scale: 1.15, filter: 'brightness(.4)', duration: 1 }, '<')
+      .set(act, { autoAlpha: 1 }, '<0.2')
+      .fromTo(act.querySelector('.act__img'), { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1, ease: 'power3.inOut' }, '<')
+      .fromTo(act.querySelector('.act__img img'), { scale: 1.3 }, { scale: 1, duration: 1.2 }, '<')
+      .from(act.querySelector('.act__text').children, { y: 60, autoAlpha: 0, stagger: 0.08, duration: 0.5 }, '-=0.5')
+      .set(prev, { autoAlpha: 0 })
+      .to({}, { duration: 0.4 });
+  });
+
   /* ---------- crew: polaroids drop onto the table ---------- */
   gsap.from('.polaroid', {
     y: -160, opacity: 0, rotate: (i) => [-30, 18, 32][i], stagger: 0.15, duration: 1.2, ease: 'back.out(1.4)',
@@ -260,6 +309,9 @@
     scrollTrigger: { trigger: '.footer', start: 'top 85%' },
   });
 
+  // pins were created out of page order; sort so each trigger accounts for the pins above it
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
   addEventListener('load', () => ScrollTrigger.refresh());
 
   // lazy images can shift the layout after load, so recompute pin positions when they arrive
