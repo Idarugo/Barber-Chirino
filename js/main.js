@@ -316,6 +316,14 @@
   });
   priceTl.from('.price__label', { scale: 0.4, rotate: -30, opacity: 0, ease: 'back.out(2)', duration: 0.6 }, 0.7)
     .from('.price__sign, .price__dot', { opacity: 0, duration: 0.3 }, 0.2);
+  gsap.from('.menu__row', {
+    x: -40, opacity: 0, stagger: 0.12, duration: 0.9, ease: 'expo.out',
+    scrollTrigger: { trigger: '.menu__list', start: 'top 80%' },
+  });
+  gsap.from('.menu__dots', {
+    scaleX: 0, transformOrigin: 'left center', stagger: 0.12, duration: 1, ease: 'expo.out', delay: 0.2,
+    scrollTrigger: { trigger: '.menu__list', start: 'top 80%' },
+  });
   gsap.from('.svc__price', {
     scale: 1.6, opacity: 0, ease: 'back.out(2)', duration: 0.8,
     scrollTrigger: { trigger: '.svc__price', start: 'top 85%' },
@@ -429,7 +437,12 @@
       return s.charAt(0).toUpperCase() + s.slice(1);
     };
 
-    const PRICES = { 'Corte de pelo': '$5.000' };
+    const PRICES = {
+      'Corte de pelo': '$5.000',
+      'Perfilado de cejas': '$2.000',
+      'Corte + cejas': '$6.000',
+      'Mechas + corte': '$20.000',
+    };
     const priceOf = (servicio) => PRICES[servicio] || '';
 
     const read = () => {

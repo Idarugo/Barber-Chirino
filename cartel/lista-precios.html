@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cartel · Lista de precios · Barber Chirino</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4a843;
+    --gold-grad: linear-gradient(100deg, #7d5a1e 0%, #c9973d 18%, #f3d27c 34%, #fff3cc 44%, #d4a843 58%, #8a6420 78%, #d4a843 100%);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1350px; background: #0a0907; }
+  body { font-family: 'Manrope', sans-serif; color: #f4efe6; }
+  .poster { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #0a0907; }
+  .gold { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* faded photos behind the header */
+  .photos { position: absolute; inset: 0 0 auto 0; height: 560px; display: grid; grid-template-columns: repeat(3, 1fr); opacity: .32; filter: grayscale(.5) blur(3px); }
+  .photos div { background-size: cover; background-position: center 30%; }
+  .photos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,7,.55) 0%, #0a0907 92%); }
+  .glow { position: absolute; left: 50%; top: 700px; width: 1100px; height: 800px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(212,168,67,.16), transparent); }
+  .pole { position: absolute; top: 0; bottom: 0; width: 22px; background: repeating-linear-gradient(-45deg, #c8202f 0 20px, #f4efe6 20px 40px, #1d4fa3 40px 60px, #f4efe6 60px 80px); }
+  .pole--l { left: 0; } .pole--r { right: 0; }
+
+  .content { position: absolute; inset: 70px 90px 60px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .crown { width: 82px; height: 56px; fill: var(--gold); }
+  .brand { margin-top: 14px; font-family: 'Anton', sans-serif; font-size: 118px; line-height: .92; text-transform: uppercase; }
+  .brand b { display: block; font-weight: 400; }
+  .tag { margin-top: 16px; font-size: 20px; font-weight: 800; letter-spacing: .34em; text-transform: uppercase; color: #a39a8b; }
+
+  .title { width: 100%; display: flex; align-items: center; gap: 22px; margin: 54px 0 26px; font-size: 26px; font-weight: 800; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); }
+  .title::before, .title::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, rgba(212,168,67,.7), transparent); }
+
+  .list { width: 100%; list-style: none; padding: 0; }
+  .row { display: flex; align-items: center; gap: 24px; padding: 26px 8px; border-bottom: 1px solid rgba(244,239,230,.14); }
+  .row:last-child { border-bottom: 0; }
+  .row svg { flex: none; width: 50px; height: 50px; color: var(--gold); }
+  .name { font-family: 'Anton', sans-serif; font-size: 56px; line-height: 1; text-transform: uppercase; text-align: left; }
+  .dots { flex: 1; height: 4px; margin-top: 18px; background: radial-gradient(circle, rgba(212,168,67,.6) 2px, transparent 2.5px) 0 0 / 14px 4px repeat-x; }
+  .val { font-family: 'Anton', sans-serif; font-size: 74px; line-height: 1; white-space: nowrap; }
+  .row--hi { margin-top: 12px; padding: 26px 24px; border: 2px solid rgba(212,168,67,.55); border-radius: 18px; background: rgba(212,168,67,.09); }
+
+  .thanks { margin-top: 40px; font-family: 'Permanent Marker', cursive; font-size: 54px; color: var(--gold); transform: rotate(-3deg); }
+  .foot { margin-top: auto; display: flex; gap: 48px; font-size: 28px; font-weight: 800; }
+  .foot span { display: flex; align-items: center; gap: 12px; }
+  .foot svg { width: 30px; height: 30px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></g></symbol>
+  <symbol id="brow" viewBox="0 0 24 24"><path d="M2 15.5C6 9 13 6.5 22 9.5c-7-1-13 1.5-20 6Z" fill="currentColor"/></symbol>
+  <symbol id="bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h16a8 8 0 0 1-16 0Z"/><path d="M8 21h6"/><path d="m13 12 7-9"/></g></symbol>
+</svg>
+<div class="poster">
+  <div class="photos">
+    <div style="background-image:url(../assets/img/fade-nuevo-01.jpg)"></div>
+    <div style="background-image:url(../assets/img/fade-nuevo-03.jpg)"></div>
+    <div style="background-image:url(../assets/img/fade-nuevo-05.jpg)"></div>
+  </div>
+  <div class="glow"></div>
+  <div class="pole pole--l"></div><div class="pole pole--r"></div>
+
+  <div class="content">
+    <svg class="crown" viewBox="0 0 64 44"><path d="M5 38 9 9l12 13L32 2l11 20L55 9l4 29z"/><rect x="5" y="39" width="54" height="5" rx="1.5"/></svg>
+    <h1 class="brand">Barber <b class="gold">Chirino</b></h1>
+    <p class="tag">Barbería · Rancagua</p>
+
+    <p class="title">Lista de precios</p>
+    <ul class="list">
+      <li class="row"><svg><use href="#scissors"/></svg><span class="name">Corte de cabello</span><i class="dots"></i><b class="val gold">$5.000</b></li>
+      <li class="row"><svg><use href="#brow"/></svg><span class="name">Perfilado de cejas</span><i class="dots"></i><b class="val gold">$2.000</b></li>
+      <li class="row"><svg><use href="#scissors"/></svg><span class="name">Corte + cejas</span><i class="dots"></i><b class="val gold">$6.000</b></li>
+      <li class="row row--hi"><svg><use href="#bowl"/></svg><span class="name">Mechas + corte</span><i class="dots"></i><b class="val gold">$20.000</b></li>
+    </ul>
+
+    <p class="thanks">Gracias por tu preferencia</p>
+
+    <div class="foot">
+      <span><svg viewBox="0 0 24 24" fill="#25d366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.2c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.1 1.3Z"/></svg>+56 9 9010 6565</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="#d4a843" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#d4a843"/></svg>@barber.chirino</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

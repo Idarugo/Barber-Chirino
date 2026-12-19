@@ -13,12 +13,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="crown" viewBox="0 0 64 44"><path d="M5 38 9 9l12 13L32 2l11 20L55 9l4 29z" fill="currentColor"/><rect x="5" y="39" width="54" height="5" rx="1.5" fill="currentColor"/></symbol>
+      <symbol id="brow" viewBox="0 0 24 24"><path d="M2 15.5C6 9 13 6.5 22 9.5c-7-1-13 1.5-20 6Z" fill="currentColor"/></symbol>
+      <symbol id="bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h16a8 8 0 0 1-16 0Z"/><path d="M8 21h6"/><path d="m13 12 7-9"/></g></symbol>
       <symbol id="scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></g></symbol>
       <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></symbol>
       <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></g></symbol>
@@ -287,6 +289,18 @@
         </div>
         <p class="price__label"><span class="brush gold-text">el corte</span></p>
         <p class="price__sub">Degradado, taper, mullet o como lo quieras. Mismo cuidado en cada pasada.</p>
+
+        <!-- Lista de precios: edita aquí nombres y valores (y PRICES en js/main.js para la reserva) -->
+        <div class="menu">
+          <p class="menu__title"><span>Lista de precios</span></p>
+          <ul class="menu__list">
+            <li class="menu__row"><svg><use href="#scissors"/></svg><span class="menu__name">Corte de cabello</span><i class="menu__dots"></i><b class="menu__val">$5.000</b></li>
+            <li class="menu__row"><svg><use href="#brow"/></svg><span class="menu__name">Perfilado de cejas</span><i class="menu__dots"></i><b class="menu__val">$2.000</b></li>
+            <li class="menu__row"><svg><use href="#scissors"/></svg><span class="menu__name">Corte + cejas</span><i class="menu__dots"></i><b class="menu__val">$6.000</b></li>
+            <li class="menu__row menu__row--hi"><svg><use href="#bowl"/></svg><span class="menu__name">Mechas + corte</span><i class="menu__dots"></i><b class="menu__val">$20.000</b></li>
+          </ul>
+          <p class="menu__thanks brush gold-text">Gracias por tu preferencia</p>
+        </div>
         <a href="#agenda" class="btn btn--gold" data-price-cta>Agendar mi corte</a>
         <div class="price__sticker" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
@@ -412,9 +426,10 @@
             <legend>Servicio</legend>
             <div class="chips">
               <label><input type="radio" name="servicio" value="Corte de pelo" required><span>Corte · $5.000</span></label>
-              <label><input type="radio" name="servicio" value="Degradado"><span>Degradado</span></label>
+              <label><input type="radio" name="servicio" value="Perfilado de cejas"><span>Cejas · $2.000</span></label>
+              <label><input type="radio" name="servicio" value="Corte + cejas"><span>Corte + cejas · $6.000</span></label>
+              <label><input type="radio" name="servicio" value="Mechas + corte"><span>Mechas + corte · $20.000</span></label>
               <label><input type="radio" name="servicio" value="Corte + Diseño"><span>Corte + Diseño</span></label>
-              <label><input type="radio" name="servicio" value="Perfilado de ceja y barba"><span>Ceja y barba</span></label>
               <label><input type="radio" name="servicio" value="Super combo"><span>Super combo</span></label>
             </div>
           </fieldset>
@@ -476,6 +491,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>
