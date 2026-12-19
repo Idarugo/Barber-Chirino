@@ -85,7 +85,7 @@
     intro();
   });
 
-  if (!hasGsap) { setupBooking(); return; }
+  if (!hasGsap) { setupBooking(); setupExtras(); return; }
 
   /* ---------- hero intro ---------- */
   const barberChars = splitChars($('.hero__barber'));
@@ -137,6 +137,7 @@
     setupStory();
     setupCounters(true);
     setupBooking();
+    setupExtras();
     return;
   }
 
@@ -302,6 +303,23 @@
 
   setupCounters(false);
   setupBooking();
+  setupExtras();
+
+  /* ---------- price: digits roll like a slot machine as you scroll ---------- */
+  const strips = $$('.roll__strip');
+  const priceTl = gsap.timeline({
+    scrollTrigger: { trigger: '.price', start: 'top 75%', end: 'center 55%', scrub: 0.8 },
+  });
+  strips.forEach((strip, i) => {
+    const n = strip.children.length - 1;
+    priceTl.fromTo(strip, { yPercent: 0 }, { yPercent: -100 * n / (n + 1), ease: 'power3.out', duration: 1 + i * 0.25 }, 0);
+  });
+  priceTl.from('.price__label', { scale: 0.4, rotate: -30, opacity: 0, ease: 'back.out(2)', duration: 0.6 }, 0.7)
+    .from('.price__sign, .price__dot', { opacity: 0, duration: 0.3 }, 0.2);
+  gsap.from('.svc__price', {
+    scale: 1.6, opacity: 0, ease: 'back.out(2)', duration: 0.8,
+    scrollTrigger: { trigger: '.svc__price', start: 'top 85%' },
+  });
 
   /* footer title */
   gsap.from('.footer__big > *', {
@@ -369,6 +387,33 @@
     });
   }
 
+  /* price rolls + gallery videos (all modes) */
+  function setupExtras() {
+    // each roll gets a strip of digits; it ends on its digit after a couple of full spins
+    $$('.roll').forEach((roll, i) => {
+      const d = Number(roll.dataset.d);
+      const strip = document.createElement('span');
+      strip.className = 'roll__strip';
+      const seq = [];
+      for (let k = 0; k <= 10 * (1 + i % 2) + d; k++) seq.push(k % 10);
+      strip.innerHTML = seq.map((k) => `<b>${k}</b>`).join('');
+      roll.appendChild(strip);
+      if (!window.gsap || reduce) strip.style.transform = `translateY(${-100 * (seq.length - 1) / seq.length}%)`;
+    });
+
+    // gallery videos play only while on screen
+    const vids = $$('.shot video');
+    if (!vids.length) return;
+    if (reduce) { vids.forEach((v) => { v.controls = true; v.preload = 'metadata'; }); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) { target.preload = 'auto'; target.play().catch(() => {}); }
+        else target.pause();
+      });
+    }, { threshold: 0.4 });
+    vids.forEach((v) => io.observe(v));
+  }
+
   function setupBooking() {
     const form = $('#booking');
     const err = $('.ticket__error');
@@ -383,6 +428,9 @@
       const s = new Date(y, m - 1, d).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
       return s.charAt(0).toUpperCase() + s.slice(1);
     };
+
+    const PRICES = { 'Corte de pelo': '$5.000' };
+    const priceOf = (servicio) => PRICES[servicio] || '';
 
     const read = () => {
       const f = form.elements;
@@ -399,6 +447,7 @@
       const d = read();
       $('[data-out="nombre"]').textContent = d.nombre || '—';
       $('[data-out="servicio"]').textContent = d.servicio || '—';
+      $('[data-out="valor"]').textContent = priceOf(d.servicio) || (d.servicio ? 'A consultar' : '—');
       const when = [prettyDate(d.dia), d.hora && `${d.hora} hrs`].filter(Boolean).join(' · ');
       $('[data-out="cuando"]').textContent = when || '—';
       err.textContent = '';
@@ -419,7 +468,7 @@
         'Hola Barber Chirino! 💈 Quiero agendar una hora:',
         '',
         `👤 Nombre: ${d.nombre}`,
-        `✂️ Servicio: ${d.servicio}`,
+        `✂️ Servicio: ${d.servicio}${priceOf(d.servicio) ? ` (${priceOf(d.servicio)})` : ''}`,
         `📅 Día: ${prettyDate(d.dia)}`,
         `🕐 Hora: ${d.hora} hrs`,
       ];
