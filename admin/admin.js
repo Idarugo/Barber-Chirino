@@ -1,0 +1,272 @@
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const DIAS_L = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+  const pesos = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL').replace(/,/g, '.');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sumar = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const wday = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay();
+  const lunes = (iso) => sumar(iso, wday(iso) === 0 ? -6 : 1 - wday(iso));
+  const diasDelMes = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+
+  const state = { data: null, hoy: null, sel: null, semana: null, mes: null, editId: null };
+
+  /* ---------- api ---------- */
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { mostrarLogin(); throw new Error(j.error || 'Sesión expirada'); }
+    if (!r.ok) throw new Error(j.error || 'Error');
+    return j;
+  }
+  const accion = (body) => api('/api/citas', { method: 'POST', body: JSON.stringify(body) });
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('is-on');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove('is-on'), 2200);
+  }
+
+  /* ---------- login ---------- */
+  function mostrarLogin(cfg) {
+    $('#app').hidden = true;
+    $('#login').hidden = false;
+    if (!cfg) return api('/api/auth').then(mostrarLogin).catch(() => {});
+    $('#devLogin').hidden = !cfg.dev;
+    if (!cfg.clientId) {
+      if (!cfg.dev) $('#loginErr').textContent = 'Falta configurar GOOGLE_CLIENT_ID en Vercel.';
+      return;
+    }
+    const pintar = () => {
+      if (!window.google?.accounts?.id) return setTimeout(pintar, 150);
+      google.accounts.id.initialize({ client_id: cfg.clientId, callback: onGoogle, auto_select: true, ux_mode: 'popup' });
+      google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'es' });
+    };
+    pintar();
+  }
+
+  async function onGoogle(resp) {
+    $('#loginErr').textContent = '';
+    try {
+      await api('/api/auth', { method: 'POST', body: JSON.stringify({ credential: resp.credential }) });
+      iniciar();
+    } catch (e) {
+      $('#loginErr').textContent = e.message;
+    }
+  }
+
+  $('#devLogin').addEventListener('click', async () => {
+    await api('/api/auth', { method: 'POST', body: JSON.stringify({ dev: true }) });
+    iniciar();
+  });
+
+  $('#logout').addEventListener('click', async () => {
+    await fetch('/api/auth', { method: 'DELETE' });
+    window.google?.accounts?.id.disableAutoSelect();
+    location.reload();
+  });
+
+  /* ---------- data ---------- */
+  async function cargar() {
+    const d = await api('/api/citas');
+    state.data = d;
+    if (!state.hoy || state.hoy !== d.hoy) {
+      state.hoy = d.hoy;
+      state.sel = state.sel || d.hoy;
+      state.semana = state.semana || lunes(d.hoy);
+      state.mes = state.mes || d.hoy.slice(0, 7);
+    }
+    pintar();
+  }
+
+  async function iniciar() {
+    $('#login').hidden = true;
+    $('#app').hidden = false;
+    await cargar();
+    $('#who').textContent = `Conectado como ${state.data.email}`;
+    llenarServicios();
+    clearInterval(iniciar.t);
+    iniciar.t = setInterval(() => { if (!document.hidden && !$('#sheet').open) cargar().catch(() => {}); }, 20000);
+  }
+
+  /* ---------- render ---------- */
+  function pintar() {
+    const { citas, resumen } = state.data;
+    $('#kHoy').textContent = pesos(resumen.hoy);
+    $('#kSemana').textContent = pesos(resumen.semana);
+    $('#kMes').textContent = pesos(resumen.mes);
+    $('#kMesLbl').textContent = `En ${MESES[Number(state.hoy.slice(5, 7)) - 1]}`;
+    $('#kCortes').textContent = `${resumen.cortesMes} ${resumen.cortesMes === 1 ? 'servicio' : 'servicios'}`;
+    $('#kCobrar').textContent = pesos(resumen.porCobrar);
+
+    // week strip
+    const ini = state.semana;
+    const fin = sumar(ini, 6);
+    const [, mi, di] = ini.split('-').map(Number);
+    const [, mf, df] = fin.split('-').map(Number);
+    $('#wTitle').textContent = mi === mf ? `${di} – ${df} ${MESES[mf - 1]}` : `${di} ${MESES[mi - 1].slice(0, 3)} – ${df} ${MESES[mf - 1].slice(0, 3)}`;
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const iso = sumar(ini, i);
+      const n = citas.filter((c) => c.fecha === iso && c.estado !== 'cancelado').length;
+      html += `<button class="wd${iso === state.hoy ? ' is-today' : ''}${iso === state.sel ? ' is-sel' : ''}" data-d="${iso}">
+        <span class="wd__n">${DIAS[wday(iso)]}</span><span class="wd__d">${Number(iso.slice(8))}</span><span class="wd__c">${n ? `${n} ✂` : ''}</span></button>`;
+    }
+    $('#wDays').innerHTML = html;
+
+    // selected day
+    const sel = state.sel;
+    const rel = sel === state.hoy ? 'Hoy' : sel === sumar(state.hoy, 1) ? 'Mañana' : sel === sumar(state.hoy, -1) ? 'Ayer' : DIAS_L[wday(sel)];
+    $('#dTitle').textContent = `${rel} · ${Number(sel.slice(8))} ${MESES[Number(sel.slice(5, 7)) - 1]}`;
+    const delDia = citas.filter((c) => c.fecha === sel);
+    $('#list').innerHTML = delDia.length ? delDia.map(itemCita).join('') : '<li class="empty">No hay cortes este día. Toca <b>+ Nuevo corte</b> o anótalo en Telegram.</li>';
+    const activos = delDia.filter((c) => c.estado !== 'cancelado');
+    const cobrado = delDia.filter((c) => c.estado === 'hecho').reduce((s, c) => s + c.valor, 0);
+    $('#dTotal').innerHTML = activos.length ? `${activos.length} ${activos.length === 1 ? 'servicio' : 'servicios'} · cobrado <b>${pesos(cobrado)}</b> de ${pesos(activos.reduce((s, c) => s + c.valor, 0))}` : '';
+
+    pintarMes();
+  }
+
+  function itemCita(c) {
+    const acts = c.estado === 'agendado'
+      ? `<button class="chip chip--ok" data-act="hecho" data-id="${c.id}">✓ Hecho y cobrado</button><button class="chip chip--x" data-act="cancelado" data-id="${c.id}">✕ Cancelar</button>`
+      : `<button class="chip chip--lite" data-act="agendado" data-id="${c.id}">↩ Volver a agendado</button>`;
+    return `<li class="cita is-${c.estado}">
+      <span class="cita__h">${esc(c.hora)}</span>
+      <div><div class="cita__n">${esc(c.nombre)}${c.origen === 'telegram' ? '<span class="badge badge--tg">Telegram</span>' : ''}</div>
+        <div class="cita__s"><em>${esc(c.servicio)}</em>${c.nota ? ` · ${esc(c.nota)}` : ''}</div></div>
+      <span class="cita__v">${pesos(c.valor)}</span>
+      <div class="cita__acts">${acts}<button class="chip chip--lite" data-act="editar" data-id="${c.id}">✎ Editar</button><button class="chip chip--lite" data-act="borrar" data-id="${c.id}">🗑</button></div>
+    </li>`;
+  }
+
+  function pintarMes() {
+    const ym = state.mes;
+    const [y, m] = ym.split('-').map(Number);
+    $('#mTitle').textContent = `${MESES[m - 1]} ${y}`;
+    const hechas = state.data.citas.filter((c) => c.estado === 'hecho' && c.fecha.startsWith(ym));
+    const total = hechas.reduce((s, c) => s + c.valor, 0);
+    const porDia = Array.from({ length: diasDelMes(ym) }, (_, i) => {
+      const iso = `${ym}-${String(i + 1).padStart(2, '0')}`;
+      return { iso, v: hechas.filter((c) => c.fecha === iso).reduce((s, c) => s + c.valor, 0) };
+    });
+    const max = Math.max(1, ...porDia.map((d) => d.v));
+    $('#chart').innerHTML = porDia.map((d) => `<div class="chart__bar${d.v ? ' has' : ''}${d.iso === state.hoy ? ' is-today' : ''}" style="height:${Math.max(2, (d.v / max) * 100)}%" data-tip="${Number(d.iso.slice(8))}: ${pesos(d.v)}"></div>`).join('');
+
+    const agrupar = (key) => {
+      const map = new Map();
+      for (const c of hechas) { const k = c[key]; const o = map.get(k) || { n: 0, v: 0 }; o.n++; o.v += c.valor; map.set(k, o); }
+      return [...map.entries()].sort((a, b) => b[1].v - a[1].v);
+    };
+    const barras = (rows) => {
+      if (!rows.length) return '<li style="color:var(--muted)">Aún no hay servicios cobrados este mes.</li>';
+      const top = rows[0][1].v || 1;
+      return rows.slice(0, 6).map(([k, o]) => `<li><span>${esc(k)} <small style="color:var(--muted)">×${o.n}</small></span><b>${pesos(o.v)}</b><i style="--w:${(o.v / top) * 100}%"></i></li>`).join('');
+    };
+    $('#bySvc').innerHTML = barras(agrupar('servicio'));
+    $('#byClient').innerHTML = barras(agrupar('nombre'));
+    $('#csvBtn').textContent = `Descargar ${MESES[m - 1]} en Excel (${pesos(total)})`;
+  }
+
+  /* ---------- interactions ---------- */
+  $('#wDays').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b) return;
+    state.sel = b.dataset.d;
+    pintar();
+  });
+  $('#wPrev').addEventListener('click', () => { state.semana = sumar(state.semana, -7); state.sel = state.semana; pintar(); });
+  $('#wNext').addEventListener('click', () => { state.semana = sumar(state.semana, 7); state.sel = state.semana; pintar(); });
+  const moverMes = (n) => { const [y, m] = state.mes.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); state.mes = d.toISOString().slice(0, 7); pintarMes(); };
+  $('#mPrev').addEventListener('click', () => moverMes(-1));
+  $('#mNext').addEventListener('click', () => moverMes(1));
+
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const { act, id } = b.dataset;
+    const cita = state.data.citas.find((c) => c.id === id);
+    try {
+      if (act === 'editar') return abrirForm(cita);
+      if (act === 'borrar') {
+        if (!confirm(`¿Borrar el corte de ${cita.nombre}? No se puede deshacer.`)) return;
+        await accion({ accion: 'borrar', id });
+        toast('Borrado');
+      } else {
+        await accion({ accion: 'estado', id, estado: act });
+        toast(act === 'hecho' ? `🔥 +${pesos(cita.valor)}` : act === 'cancelado' ? 'Cancelado' : 'Vuelve a agendado');
+      }
+      await cargar();
+    } catch (err) { toast(err.message); }
+  });
+
+  /* form */
+  function llenarServicios() {
+    const sel = $('#svcSel');
+    sel.innerHTML = state.data.servicios.map((s) => `<option value="${esc(s.nombre)}" data-v="${s.valor}">${esc(s.nombre)} · ${pesos(s.valor)}</option>`).join('') + '<option value="__otro">Otro servicio…</option>';
+  }
+  $('#svcSel').addEventListener('change', (e) => {
+    const opt = e.target.selectedOptions[0];
+    const otro = e.target.value === '__otro';
+    $('#otroWrap').hidden = !otro;
+    if (!otro) $('#form').valor.value = opt.dataset.v;
+    else $('#form').servicio.focus();
+  });
+
+  function abrirForm(cita) {
+    const f = $('#form');
+    f.reset();
+    $('#formErr').textContent = '';
+    state.editId = cita ? cita.id : null;
+    $('#formTitle').textContent = cita ? 'Editar corte' : 'Nuevo corte';
+    const conocido = cita && state.data.servicios.some((s) => s.nombre === cita.servicio);
+    f.nombre.value = cita?.nombre || '';
+    f.fecha.value = cita?.fecha || state.sel;
+    f.hora.value = cita?.hora || '';
+    f.svc.value = cita ? (conocido ? cita.servicio : '__otro') : state.data.servicios[0].nombre;
+    $('#otroWrap').hidden = f.svc.value !== '__otro';
+    f.servicio.value = cita && !conocido ? cita.servicio : '';
+    f.valor.value = cita ? cita.valor : state.data.servicios[0].valor;
+    f.nota.value = cita?.nota || '';
+    $('#sheet').showModal();
+    if (!cita) f.nombre.focus();
+  }
+  $('#addBtn').addEventListener('click', () => abrirForm(null));
+  $('#cancelForm').addEventListener('click', () => $('#sheet').close());
+
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const servicio = f.svc.value === '__otro' ? f.servicio.value.trim() : f.svc.value;
+    if (!servicio) { $('#formErr').textContent = 'Escribe el servicio.'; return; }
+    try {
+      await accion({ accion: state.editId ? 'editar' : 'crear', id: state.editId, nombre: f.nombre.value, fecha: f.fecha.value, hora: f.hora.value, servicio, valor: f.valor.value, nota: f.nota.value });
+      $('#sheet').close();
+      state.sel = f.fecha.value;
+      state.semana = lunes(f.fecha.value);
+      toast(state.editId ? 'Guardado' : '✂️ Agendado');
+      await cargar();
+    } catch (err) { $('#formErr').textContent = err.message; }
+  });
+
+  /* CSV export (opens in Excel) */
+  $('#csvBtn').addEventListener('click', () => {
+    const rows = state.data.citas.filter((c) => c.fecha.startsWith(state.mes));
+    const cab = ['Fecha', 'Hora', 'Cliente', 'Servicio', 'Valor', 'Estado', 'Nota', 'Origen'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lineas = [cab, ...rows.map((c) => [c.fecha.split('-').reverse().join('-'), c.hora, c.nombre, c.servicio, c.valor, c.estado, c.nota || '', c.origen || ''])].map((r) => r.map(q).join(';'));
+    const blob = new Blob(['\ufeff' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agenda-chirino-${state.mes}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* ---------- boot ---------- */
+  api('/api/auth').then((cfg) => (cfg.email ? iniciar() : mostrarLogin(cfg))).catch(() => mostrarLogin({}));
+})();

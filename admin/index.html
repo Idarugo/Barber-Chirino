@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0907">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agenda Chirino">
+  <title>Agenda · Barber Chirino</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0907'/%3E%3Cpath d='M10 46 14 20l10 11 8-17 8 17 10-11 4 26z' fill='%23d4a843'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="crown" viewBox="0 0 64 44"><path d="M5 38 9 9l12 13L32 2l11 20L55 9l4 29z" fill="currentColor"/><rect x="5" y="39" width="54" height="5" rx="1.5" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- LOGIN -->
+  <main class="login" id="login" hidden>
+    <div class="login__card">
+      <svg class="login__crown"><use href="#crown"/></svg>
+      <h1>Barber <span class="gold">Chirino</span></h1>
+      <p class="login__sub">Agenda privada</p>
+      <div id="gbtn" class="login__google"></div>
+      <button class="btn btn--ghost" id="devLogin" hidden>Entrar (modo prueba local)</button>
+      <p class="login__err" id="loginErr" role="alert"></p>
+      <p class="login__note">Solo pueden entrar los correos autorizados.</p>
+    </div>
+  </main>
+
+  <!-- APP -->
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <div class="top__brand"><svg><use href="#crown"/></svg><span>Agenda <b class="gold">Chirino</b></span></div>
+      <div class="top__right">
+        <span class="live" title="Se actualiza sola cada 20 segundos"><i></i>En vivo</span>
+        <button class="btn btn--ghost btn--sm" id="logout">Salir</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi kpi--main"><span>Ganado hoy</span><b id="kHoy">$0</b></div>
+      <div class="kpi"><span>Esta semana</span><b id="kSemana">$0</b></div>
+      <div class="kpi"><span id="kMesLbl">Este mes</span><b id="kMes">$0</b><small id="kCortes"></small></div>
+      <div class="kpi kpi--warn"><span>Por cobrar</span><b id="kCobrar">$0</b></div>
+    </section>
+
+    <section class="week">
+      <div class="week__head">
+        <button class="icon-btn" id="wPrev" aria-label="Semana anterior">‹</button>
+        <h2 id="wTitle">Semana</h2>
+        <button class="icon-btn" id="wNext" aria-label="Semana siguiente">›</button>
+      </div>
+      <div class="week__days" id="wDays"></div>
+    </section>
+
+    <section class="day">
+      <div class="day__head">
+        <h2 id="dTitle">Hoy</h2>
+        <button class="btn btn--gold" id="addBtn">+ Nuevo corte</button>
+      </div>
+      <ul class="list" id="list"></ul>
+      <p class="day__total" id="dTotal"></p>
+    </section>
+
+    <section class="month">
+      <div class="month__head">
+        <button class="icon-btn" id="mPrev" aria-label="Mes anterior">‹</button>
+        <h2 id="mTitle">Mes</h2>
+        <button class="icon-btn" id="mNext" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="month__grid">
+        <div class="box"><h3>Por servicio</h3><ul class="bars" id="bySvc"></ul></div>
+        <div class="box"><h3>Clientes del mes</h3><ul class="bars" id="byClient"></ul></div>
+      </div>
+      <button class="btn btn--ghost" id="csvBtn">Descargar mes en Excel (CSV)</button>
+    </section>
+
+    <section class="tip">
+      <p>💬 <b>Anota desde Telegram:</b> escribe al bot <code>Matías mañana 15:30 corte</code> y aparece aquí solo.</p>
+    </section>
+    <p class="foot" id="who"></p>
+  </div>
+
+  <!-- NEW / EDIT -->
+  <dialog class="sheet" id="sheet">
+    <form method="dialog" id="form" class="sheet__form">
+      <h2 id="formTitle">Nuevo corte</h2>
+      <label>Cliente<input name="nombre" required maxlength="60" autocomplete="off" placeholder="Nombre"></label>
+      <div class="row2">
+        <label>Día<input name="fecha" type="date" required></label>
+        <label>Hora<input name="hora" type="time" required step="900"></label>
+      </div>
+      <label>Servicio<select name="svc" id="svcSel"></select></label>
+      <label id="otroWrap" hidden>¿Qué servicio?<input name="servicio" maxlength="60" placeholder="Ej: Diseño"></label>
+      <label>Valor ($)<input name="valor" type="number" min="0" step="500" required inputmode="numeric"></label>
+      <label>Nota<input name="nota" maxlength="200" placeholder="Opcional"></label>
+      <p class="sheet__err" id="formErr" role="alert"></p>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--ghost" id="cancelForm">Cancelar</button>
+        <button type="submit" class="btn btn--gold" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

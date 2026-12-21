@@ -4,8 +4,20 @@
     {
       "name": "barber-chirino",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "5173"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173"
+      ],
       "port": 5173
+    },
+    {
+      "name": "agenda-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-server.js"
+      ],
+      "port": 5180
     }
   ]
 }
