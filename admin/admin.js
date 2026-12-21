@@ -69,6 +69,7 @@
     window.google?.accounts?.id.disableAutoSelect();
     location.reload();
   });
+  $('#logoutM').addEventListener('click', () => $('#logout').click());
 
   /* ---------- data ---------- */
   async function cargar() {
@@ -87,8 +88,16 @@
     $('#login').hidden = true;
     $('#app').hidden = false;
     await cargar();
-    $('#who').textContent = `Conectado como ${state.data.email}`;
+    const mail = state.data.email;
+    const nombre = mail.split('@')[0].replace(/[._\d]+/g, ' ').trim();
+    $('#meName').textContent = nombre.replace(/\b\w/g, (l) => l.toUpperCase()) || 'Admin';
+    $('#meAv').textContent = (nombre[0] || 'A').toUpperCase();
+    $('#who').textContent = mail;
+    const [y, m, d] = state.hoy.split('-').map(Number);
+    $('#todayLbl').textContent = `${DIAS_L[wday(state.hoy)]} ${d} de ${MESES[m - 1]}, ${y}`;
+    ir();
     llenarServicios();
+    cargarTelegram();
     clearInterval(iniciar.t);
     iniciar.t = setInterval(() => { if (!document.hidden && !$('#sheet').open) cargar().catch(() => {}); }, 20000);
   }
@@ -102,6 +111,10 @@
     $('#kMesLbl').textContent = `En ${MESES[Number(state.hoy.slice(5, 7)) - 1]}`;
     $('#kCortes').textContent = `${resumen.cortesMes} ${resumen.cortesMes === 1 ? 'servicio' : 'servicios'}`;
     $('#kCobrar').textContent = pesos(resumen.porCobrar);
+    const hoyAct = citas.filter((c) => c.fecha === state.hoy && c.estado !== 'cancelado');
+    const hoyPend = hoyAct.filter((c) => c.estado === 'agendado').length;
+    $('#kHoyN').textContent = hoyAct.length ? `${hoyAct.length - hoyPend} de ${hoyAct.length} cortes listos` : 'Sin cortes hoy';
+    $('#navHoy').textContent = hoyPend || '';
 
     // week strip
     const ini = state.semana;
@@ -129,6 +142,7 @@
     $('#dTotal').innerHTML = activos.length ? `${activos.length} ${activos.length === 1 ? 'servicio' : 'servicios'} · cobrado <b>${pesos(cobrado)}</b> de ${pesos(activos.reduce((s, c) => s + c.valor, 0))}` : '';
 
     pintarMes();
+    pintarClientes();
   }
 
   function itemCita(c) {
@@ -169,8 +183,50 @@
     };
     $('#bySvc').innerHTML = barras(agrupar('servicio'));
     $('#byClient').innerHTML = barras(agrupar('nombre'));
-    $('#csvBtn').textContent = `Descargar ${MESES[m - 1]} en Excel (${pesos(total)})`;
+    $('#mTotal').textContent = pesos(total);
+    $('#mN').textContent = hechas.length;
+    $('#mProm').textContent = pesos(hechas.length ? total / hechas.length : 0);
+    $('#csvBtn span').textContent = `Descargar ${MESES[m - 1]} en Excel`;
   }
+
+  function pintarClientes() {
+    const map = new Map();
+    for (const c of state.data.citas) {
+      if (c.estado === 'cancelado') continue;
+      const k = c.nombre.trim().toLowerCase();
+      const o = map.get(k) || { nombre: c.nombre.trim(), n: 0, total: 0, ultima: '', svc: new Map() };
+      if (c.estado === 'hecho') { o.n++; o.total += c.valor; if (c.fecha > o.ultima) o.ultima = c.fecha; }
+      o.svc.set(c.servicio, (o.svc.get(c.servicio) || 0) + 1);
+      if (!o.proxima && c.estado === 'agendado' && c.fecha >= state.hoy) o.proxima = c.fecha;
+      map.set(k, o);
+    }
+    const q = $('#cSearch').value.trim().toLowerCase();
+    const rows = [...map.values()].filter((o) => !q || o.nombre.toLowerCase().includes(q)).sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre));
+    $('#cCount').textContent = map.size;
+    const fecha = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}`; };
+    $('#cBody').innerHTML = rows.length ? rows.map((o) => {
+      const fav = [...o.svc.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      const ult = o.ultima ? fecha(o.ultima) : (o.proxima ? `Agendado ${fecha(o.proxima)}` : '—');
+      return `<tr><td><div class="cli"><span class="cli__av">${esc(o.nombre[0].toUpperCase())}</span>${esc(o.nombre)}</div></td><td>${o.n}</td><td class="muted">${esc(fav)}</td><td class="muted">${ult}</td><td class="r">${pesos(o.total)}</td></tr>`;
+    }).join('') : `<tr><td colspan="5" class="muted" style="text-align:center;padding:28px">${q ? 'Nadie con ese nombre.' : 'Aún no hay clientes. Anota el primer corte.'}</td></tr>`;
+  }
+  $('#cSearch').addEventListener('input', pintarClientes);
+
+  /* ---------- navigation ---------- */
+  const VISTAS = { agenda: ['Gestión', 'Agenda'], ganancias: ['Gestión', 'Ganancias'], clientes: ['Gestión', 'Clientes'], telegram: ['Ajustes', 'Telegram'] };
+  function ir() {
+    const v = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'agenda';
+    document.querySelectorAll('.view').forEach((el) => { el.hidden = el.dataset.view !== v; });
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('is-on', a.dataset.nav === v));
+    $('#crumb').textContent = VISTAS[v][0];
+    $('#pageTitle').textContent = VISTAS[v][1];
+    document.title = `${VISTAS[v][1]} · Barber Chirino`;
+    if (v === 'telegram') cargarTelegram();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', ir);
+  document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => abrirForm(null)));
+  $('#wToday').addEventListener('click', () => { state.sel = state.hoy; state.semana = lunes(state.hoy); pintar(); });
 
   /* ---------- interactions ---------- */
   $('#wDays').addEventListener('click', (e) => {
@@ -235,7 +291,6 @@
     $('#sheet').showModal();
     if (!cita) f.nombre.focus();
   }
-  $('#addBtn').addEventListener('click', () => abrirForm(null));
   $('#cancelForm').addEventListener('click', () => $('#sheet').close());
 
   $('#form').addEventListener('submit', async (e) => {
@@ -249,6 +304,7 @@
       state.sel = f.fecha.value;
       state.semana = lunes(f.fecha.value);
       toast(state.editId ? 'Guardado' : '✂️ Agendado');
+      if (location.hash !== '#agenda' && location.hash) location.hash = '#agenda';
       await cargar();
     } catch (err) { $('#formErr').textContent = err.message; }
   });
@@ -265,6 +321,49 @@
     a.download = `agenda-chirino-${state.mes}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
+  });
+
+  /* ---------- telegram linking ---------- */
+  async function cargarTelegram() {
+    try {
+      const t = await api('/api/vincular');
+      state.tg = t;
+      if (!t.listo) $('#tgInfo').innerHTML = 'Falta crear el bot y poner <code>TELEGRAM_BOT_TOKEN</code> en Vercel. Puedes generar el código igual.';
+      else if (t.bot) $('#tgInfo').innerHTML = `Bot: <b>@${esc(t.bot)}</b>. Anota así: <code>Matías mañana 15:30 corte</code>`;
+      $('#navTg').textContent = t.cuentas.length || '';
+      $('#tgList').innerHTML = t.cuentas.length ? t.cuentas.map((c) => `<li><div>✅ ${esc(c.nombre)}${c.usuario ? ` <span>@${esc(c.usuario)}</span>` : ''}<br><span>Conectado el ${new Date(c.desde).toLocaleDateString('es-CL')}</span></div><button type="button" data-unlink="${esc(c.id)}">Quitar</button></li>`).join('') : '<li class="muted">Todavía no hay cuentas conectadas.</li>';
+      if (t.cuentas.length && !$('#tgCode').hidden && cargarTelegram.esperando < t.cuentas.length) {
+        $('#tgCode').hidden = true;
+        clearInterval(cargarTelegram.t);
+        toast('✅ Telegram conectado');
+      }
+    } catch (e) { $('#tgInfo').textContent = e.message; }
+  }
+
+  $('#tgBtn').addEventListener('click', async () => {
+    try {
+      const r = await api('/api/vincular', { method: 'POST', body: '{}' });
+      cargarTelegram.esperando = state.tg?.cuentas.length || 0;
+      $('#tgNum').textContent = r.codigo.replace(/(\d{3})(\d{3})/, '$1 $2');
+      $('#tgLink').hidden = !r.link;
+      if (r.link) $('#tgLink').href = r.link;
+      $('#tgCode').hidden = false;
+      clearInterval(cargarTelegram.t);
+      const tick = () => {
+        const s = Math.max(0, Math.round((r.vence - Date.now()) / 1000));
+        $('#tgTime').textContent = s ? `Vence en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Venció. Genera otro.';
+        if (s % 5 === 0) cargarTelegram();
+        if (!s) clearInterval(cargarTelegram.t);
+      };
+      tick();
+      cargarTelegram.t = setInterval(tick, 1000);
+    } catch (e) { toast(e.message); }
+  });
+
+  $('#tgList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-unlink]');
+    if (!b || !confirm('¿Quitar el acceso de esta cuenta de Telegram?')) return;
+    try { await api(`/api/vincular?id=${encodeURIComponent(b.dataset.unlink)}`, { method: 'DELETE' }); toast('Acceso quitado'); cargarTelegram(); } catch (err) { toast(err.message); }
   });
 
   /* ---------- boot ---------- */

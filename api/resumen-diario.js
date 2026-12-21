@@ -12,7 +12,8 @@ module.exports = async (req, res) => {
   const deHoy = (await store.todas()).filter((c) => c.fecha === hoy && c.estado === 'agendado');
   if (!deHoy.length) return H.json(res, 200, { ok: true, enviados: 0 });
   const bot = crearBot({ store, tg: telegramApi(process.env.TELEGRAM_BOT_TOKEN) });
-  const ids = String(process.env.TELEGRAM_ALLOWED_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const fijos = String(process.env.TELEGRAM_ALLOWED_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const ids = [...new Set([...fijos, ...(await store.vinculados()).map((v) => v.id)])];
   for (const id of ids) await bot.resumenDiario(id);
   return H.json(res, 200, { ok: true, enviados: ids.length });
 };

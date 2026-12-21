@@ -161,7 +161,7 @@ function crearBot({ store, tg, env = process.env, now = () => new Date() }) {
     if (!texto) return enviar(chatId, 'Por ahora solo entiendo texto ✍️');
 
     const cmd = C.normalizar(texto).replace(/@\w+$/, '');
-    if (cmd === '/start' || cmd === '/ayuda' || cmd === '/help') { await store.borrarSesion(chatId); return enviar(chatId, AYUDA, MENU); }
+    if (cmd.startsWith('/start') || cmd === '/ayuda' || cmd === '/help') { await store.borrarSesion(chatId); return enviar(chatId, AYUDA, MENU); }
     if (cmd === '/cancelar') { await store.borrarSesion(chatId); return enviar(chatId, 'Ok, no anoto nada 👍', MENU); }
     if (cmd === '/hoy' || cmd.includes('📅 hoy') || cmd === 'hoy') { await store.borrarSesion(chatId); return listar(chatId, hoy, hoy, `📅 <b>Hoy · ${C.fechaLarga(hoy)}</b>`, hoy); }
     if (cmd === '/manana') { const m = C.sumarDias(hoy, 1); return listar(chatId, m, m, `📅 <b>Mañana · ${C.fechaLarga(m)}</b>`, hoy); }
@@ -252,12 +252,38 @@ function crearBot({ store, tg, env = process.env, now = () => new Date() }) {
     return avanzar(chatId, sesion, por, hoy);
   }
 
+  // Accounts allowed: TELEGRAM_ALLOWED_IDS (optional) + accounts linked with a code from the panel
+  async function autorizado(id) {
+    if (permitidos.includes(String(id))) return true;
+    if (!store.vinculados) return false;
+    return (await store.vinculados()).some((v) => v.id === String(id));
+  }
+
+  // Unknown account: accept "/start 123456", "/vincular 123456" or just "123456"
+  async function intentarVincular(from, chatId, texto) {
+    const m = C.normalizar(texto || '').match(/^(?:\/start|\/vincular)?\s*(\d{6})$/);
+    if (!m) {
+      return enviar(chatId, '🔒 <b>Este bot es privado.</b>\n\nPara conectarte, entra al panel web, toca <b>Conectar Telegram</b> y mándame aquí el código de 6 números que aparece.');
+    }
+    if ((await store.contarIntento(from.id)) > 5) return enviar(chatId, '⏳ Demasiados intentos. Espera 15 minutos y genera un código nuevo en el panel.');
+    const datos = await store.usarCodigo(m[1]);
+    if (!datos) return enviar(chatId, '❌ Ese código no sirve o ya venció (duran 10 minutos). Genera uno nuevo en el panel.');
+    await store.vincular(from.id, {
+      nombre: [from.first_name, from.last_name].filter(Boolean).join(' ').slice(0, 60) || 'Telegram',
+      usuario: from.username || '',
+      desde: now().toISOString(),
+      por: datos.por,
+    });
+    return enviar(chatId, `✅ <b>¡Listo, ${esc(from.first_name || 'crack')}!</b> Tu Telegram quedó conectado a la agenda de Barber Chirino.\n\n${AYUDA}`, MENU);
+  }
+
   async function manejar(update) {
     const from = update.message?.from || update.callback_query?.from;
     const chatId = update.message?.chat.id || update.callback_query?.message.chat.id;
     if (!from || !chatId) return;
-    if (!permitidos.includes(String(from.id))) {
-      return enviar(chatId, `🔒 Este bot es privado.\n\nTu ID de Telegram es <code>${from.id}</code>. Si eres Simón (o su papá), agrega este número en Vercel en <b>TELEGRAM_ALLOWED_IDS</b>.`);
+    if (!(await autorizado(from.id))) {
+      if (update.message?.chat.type !== 'private') return;
+      return intentarVincular(from, chatId, update.message?.text);
     }
     if (update.callback_query) return onCallback(update.callback_query);
     if (update.message) return onMessage(update.message);

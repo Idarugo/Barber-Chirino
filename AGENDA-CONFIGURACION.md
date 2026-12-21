@@ -41,7 +41,6 @@ Ve a **Settings → Environment Variables** y agrega estas:
 | `TELEGRAM_BOT_TOKEN` | El token del paso 1 |
 | `TELEGRAM_WEBHOOK_SECRET` | Otro texto al azar (ver abajo) |
 | `CRON_SECRET` | Otro texto al azar (ver abajo) |
-| `TELEGRAM_ALLOWED_IDS` | Déjala para el paso 6 |
 
 Para generar cada texto al azar, ejecuta esto en la terminal (una vez por variable):
 
@@ -55,12 +54,18 @@ openssl rand -hex 32
 2. Abre **barber-chirino.vercel.app/admin/** y entra con tu Google.
 3. Con la sesión abierta, entra una vez a **barber-chirino.vercel.app/api/setup**. Debe mostrar `"ok": true`; eso conecta el bot con la web.
 
-## 6. Dar acceso a Simón en el bot
+## 6. Conectar el Telegram de Simón
 
-1. Desde el Telegram de Simón, abre el bot y escribe `/start`.
-2. El bot responde "Este bot es privado" junto con su **ID de Telegram** (un número).
-3. Pon ese número en `TELEGRAM_ALLOWED_IDS` en Vercel. Para varias personas, sepáralos con coma: `123456,789012`.
-4. Haz **Redeploy**. Listo.
+No hay que tocar Vercel: se hace desde el panel, con un código.
+
+1. En el panel, ve a **Telegram** (menú lateral) y toca **Conectar cuenta**.
+2. Aparece un código de 6 números que dura 10 minutos.
+3. Simón toca **Abrir en Telegram** (o abre el bot y le manda el código).
+4. El bot responde "¡Listo!" y la cuenta aparece en **Cuentas conectadas**. Desde ahí también se le puede quitar el acceso.
+
+Cada código sirve una sola vez, y después de 5 intentos fallidos el bot bloquea esa cuenta por 15 minutos. Quien no esté conectado no puede ver ni anotar nada.
+
+(Opcional: `TELEGRAM_ALLOWED_IDS` en Vercel sigue funcionando para dar acceso fijo a IDs específicos.)
 
 ---
 
@@ -83,12 +88,14 @@ Cuando termina un corte, se toca **✅ Hecho y cobrado** y se suma a las gananci
 
 ## El panel (/admin/)
 
-- Ganado hoy, esta semana, este mes y lo que falta cobrar
-- Semana con los cortes de cada día, para crear, editar, marcar como hecho, cancelar o borrar
-- Gráfico del mes, totales por servicio y por cliente
-- Botón para descargar el mes en Excel (CSV)
-- Se actualiza solo cada 20 segundos, así que lo que se anota en Telegram aparece sin recargar
-- En el celular se puede **agregar a la pantalla de inicio** y queda como app
+Tiene un menú lateral (en el celular, una barra abajo) con cuatro secciones:
+
+- **Agenda:** ganado hoy, esta semana, este mes y lo que falta cobrar; la semana con los cortes de cada día, para crear, editar, marcar como hecho, cancelar o borrar
+- **Ganancias:** total del mes, cantidad de servicios, ticket promedio, gráfico por día, totales por servicio y mejores clientes, y descarga del mes en Excel (CSV)
+- **Clientes:** cada cliente con sus visitas, servicio favorito, última visita y total gastado, con buscador
+- **Telegram:** conectar o quitar cuentas del bot
+
+Se actualiza solo cada 20 segundos, así que lo que se anota en Telegram aparece sin recargar. En el celular se puede **agregar a la pantalla de inicio** y queda como app.
 
 ## Notas
 

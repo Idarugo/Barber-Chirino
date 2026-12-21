@@ -12,11 +12,19 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="crown" viewBox="0 0 64 44"><path d="M5 38 9 9l12 13L32 2l11 20L55 9l4 29z" fill="currentColor"/><rect x="5" y="39" width="54" height="5" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6"/></g></symbol>
+    <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8L22.8 5c.3-1.3-.5-1.9-1.3-1.4zM8.6 13.4l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.3z" fill="currentColor"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></g></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></g></symbol>
   </svg>
 
   <!-- LOGIN -->
@@ -34,57 +42,147 @@
 
   <!-- APP -->
   <div class="app" id="app" hidden>
-    <header class="top">
-      <div class="top__brand"><svg><use href="#crown"/></svg><span>Agenda <b class="gold">Chirino</b></span></div>
-      <div class="top__right">
-        <span class="live" title="Se actualiza sola cada 20 segundos"><i></i>En vivo</span>
-        <button class="btn btn--ghost btn--sm" id="logout">Salir</button>
+    <aside class="side" aria-label="Menú">
+      <div class="side__brand">
+        <svg><use href="#crown"/></svg>
+        <div><b>Barber <span class="gold">Chirino</span></b><small>Panel de gestión</small></div>
       </div>
-    </header>
-
-    <section class="kpis">
-      <div class="kpi kpi--main"><span>Ganado hoy</span><b id="kHoy">$0</b></div>
-      <div class="kpi"><span>Esta semana</span><b id="kSemana">$0</b></div>
-      <div class="kpi"><span id="kMesLbl">Este mes</span><b id="kMes">$0</b><small id="kCortes"></small></div>
-      <div class="kpi kpi--warn"><span>Por cobrar</span><b id="kCobrar">$0</b></div>
-    </section>
-
-    <section class="week">
-      <div class="week__head">
-        <button class="icon-btn" id="wPrev" aria-label="Semana anterior">‹</button>
-        <h2 id="wTitle">Semana</h2>
-        <button class="icon-btn" id="wNext" aria-label="Semana siguiente">›</button>
+      <button class="btn btn--gold side__new" data-new type="button"><svg class="ico"><use href="#i-plus"/></svg>Nuevo corte</button>
+      <nav class="nav">
+        <p class="nav__label">Gestión</p>
+        <a class="nav__a" href="#agenda" data-nav="agenda"><svg class="ico"><use href="#i-cal"/></svg><span>Agenda</span><em id="navHoy"></em></a>
+        <a class="nav__a" href="#ganancias" data-nav="ganancias"><svg class="ico"><use href="#i-chart"/></svg><span>Ganancias</span></a>
+        <a class="nav__a" href="#clientes" data-nav="clientes"><svg class="ico"><use href="#i-users"/></svg><span>Clientes</span></a>
+        <p class="nav__label">Ajustes</p>
+        <a class="nav__a" href="#telegram" data-nav="telegram"><svg class="ico"><use href="#i-tg"/></svg><span>Telegram</span><em id="navTg"></em></a>
+        <a class="nav__a" href="/" target="_blank" rel="noopener"><svg class="ico"><use href="#i-web"/></svg><span>Ver página web</span></a>
+      </nav>
+      <div class="side__foot">
+        <span class="live" title="Se actualiza sola cada 20 segundos"><i></i>Sincronizado</span>
+        <div class="me">
+          <span class="me__av" id="meAv">?</span>
+          <div class="me__t"><b id="meName">—</b><small id="who"></small></div>
+          <button class="icon-btn icon-btn--sm" id="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ico"><use href="#i-out"/></svg></button>
+        </div>
       </div>
-      <div class="week__days" id="wDays"></div>
-    </section>
+    </aside>
 
-    <section class="day">
-      <div class="day__head">
-        <h2 id="dTitle">Hoy</h2>
-        <button class="btn btn--gold" id="addBtn">+ Nuevo corte</button>
-      </div>
-      <ul class="list" id="list"></ul>
-      <p class="day__total" id="dTotal"></p>
-    </section>
+    <main class="main">
+      <header class="head">
+        <div>
+          <p class="head__crumb" id="crumb">Gestión</p>
+          <h1 id="pageTitle">Agenda</h1>
+        </div>
+        <div class="head__right">
+          <span class="head__date" id="todayLbl"></span>
+          <button class="icon-btn icon-btn--sm head__out" id="logoutM" type="button" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ico"><use href="#i-out"/></svg></button>
+          <button class="btn btn--gold head__new" data-new type="button"><svg class="ico"><use href="#i-plus"/></svg><span>Nuevo corte</span></button>
+        </div>
+      </header>
 
-    <section class="month">
-      <div class="month__head">
-        <button class="icon-btn" id="mPrev" aria-label="Mes anterior">‹</button>
-        <h2 id="mTitle">Mes</h2>
-        <button class="icon-btn" id="mNext" aria-label="Mes siguiente">›</button>
-      </div>
-      <div class="chart" id="chart"></div>
-      <div class="month__grid">
-        <div class="box"><h3>Por servicio</h3><ul class="bars" id="bySvc"></ul></div>
-        <div class="box"><h3>Clientes del mes</h3><ul class="bars" id="byClient"></ul></div>
-      </div>
-      <button class="btn btn--ghost" id="csvBtn">Descargar mes en Excel (CSV)</button>
-    </section>
+      <!-- AGENDA -->
+      <section class="view" data-view="agenda">
+        <div class="kpis">
+          <div class="kpi kpi--main"><span>Ganado hoy</span><b id="kHoy">$0</b><small id="kHoyN"></small></div>
+          <div class="kpi"><span>Esta semana</span><b id="kSemana">$0</b></div>
+          <div class="kpi"><span id="kMesLbl">Este mes</span><b id="kMes">$0</b><small id="kCortes"></small></div>
+          <div class="kpi kpi--warn"><span>Por cobrar</span><b id="kCobrar">$0</b><small>Agendados sin marcar</small></div>
+        </div>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 id="wTitle">Semana</h2>
+            <div class="pager">
+              <button class="icon-btn" id="wPrev" aria-label="Semana anterior">‹</button>
+              <button class="chip chip--lite" id="wToday" type="button">Hoy</button>
+              <button class="icon-btn" id="wNext" aria-label="Semana siguiente">›</button>
+            </div>
+          </div>
+          <div class="week__days" id="wDays"></div>
+        </div>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 id="dTitle">Hoy</h2>
+            <p class="day__total" id="dTotal"></p>
+          </div>
+          <ul class="list" id="list"></ul>
+        </div>
+      </section>
 
-    <section class="tip">
-      <p>💬 <b>Anota desde Telegram:</b> escribe al bot <code>Matías mañana 15:30 corte</code> y aparece aquí solo.</p>
-    </section>
-    <p class="foot" id="who"></p>
+      <!-- GANANCIAS -->
+      <section class="view" data-view="ganancias" hidden>
+        <div class="kpis kpis--3">
+          <div class="kpi kpi--main"><span>Cobrado en el mes</span><b id="mTotal">$0</b></div>
+          <div class="kpi"><span>Servicios</span><b id="mN">0</b></div>
+          <div class="kpi"><span>Ticket promedio</span><b id="mProm">$0</b></div>
+        </div>
+        <div class="panel">
+          <div class="panel__head">
+            <h2 id="mTitle">Mes</h2>
+            <div class="pager">
+              <button class="icon-btn" id="mPrev" aria-label="Mes anterior">‹</button>
+              <button class="icon-btn" id="mNext" aria-label="Mes siguiente">›</button>
+            </div>
+          </div>
+          <div class="chart" id="chart"></div>
+        </div>
+        <div class="grid2">
+          <div class="panel"><h3 class="panel__h3">Por servicio</h3><ul class="bars" id="bySvc"></ul></div>
+          <div class="panel"><h3 class="panel__h3">Mejores clientes</h3><ul class="bars" id="byClient"></ul></div>
+        </div>
+        <button class="btn btn--ghost" id="csvBtn"><svg class="ico"><use href="#i-down"/></svg><span>Descargar en Excel</span></button>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="view" data-view="clientes" hidden>
+        <div class="panel">
+          <div class="panel__head">
+            <h2><span id="cCount">0</span> clientes</h2>
+            <input class="search" id="cSearch" type="search" placeholder="Buscar cliente…" autocomplete="off">
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Cliente</th><th>Visitas</th><th>Servicio favorito</th><th>Última visita</th><th class="r">Total</th></tr></thead>
+              <tbody id="cBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELEGRAM -->
+      <section class="view" data-view="telegram" hidden>
+        <div class="panel tg" id="tg">
+          <div class="panel__head">
+            <h2>Bot de Telegram</h2>
+            <button class="btn btn--tg" id="tgBtn" type="button"><svg class="ico"><use href="#i-tg"/></svg>Conectar cuenta</button>
+          </div>
+          <p class="tg__info" id="tgInfo">Conecta el Telegram de Simón para anotar cortes desde el bot.</p>
+          <div class="tg__code" id="tgCode" hidden>
+            <p>Abre el bot en el celular y mándale este código:</p>
+            <b id="tgNum">——————</b>
+            <a class="btn btn--gold" id="tgLink" target="_blank" rel="noopener" hidden>Abrir en Telegram</a>
+            <small id="tgTime"></small>
+          </div>
+          <h3 class="panel__h3">Cuentas conectadas</h3>
+          <ul class="tg__list" id="tgList"></ul>
+        </div>
+        <div class="panel">
+          <h3 class="panel__h3">Cómo se usa</h3>
+          <ol class="steps">
+            <li>Toca <b>Conectar cuenta</b>: aparece un código de 6 números que dura 10 minutos.</li>
+            <li>Simón abre el bot (o toca <b>Abrir en Telegram</b>) y le manda el código.</li>
+            <li>Listo: puede escribir <code>Matías mañana 15:30 corte</code> y aparece aquí al instante.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Menú">
+      <a href="#agenda" data-nav="agenda"><svg class="ico"><use href="#i-cal"/></svg>Agenda</a>
+      <a href="#ganancias" data-nav="ganancias"><svg class="ico"><use href="#i-chart"/></svg>Ganancias</a>
+      <button type="button" class="tabbar__new" data-new aria-label="Nuevo corte"><svg class="ico"><use href="#i-plus"/></svg></button>
+      <a href="#clientes" data-nav="clientes"><svg class="ico"><use href="#i-users"/></svg>Clientes</a>
+      <a href="#telegram" data-nav="telegram"><svg class="ico"><use href="#i-tg"/></svg>Telegram</a>
+    </nav>
   </div>
 
   <!-- NEW / EDIT -->
@@ -111,6 +209,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="admin.js?v=1"></script>
+  <script src="admin.js?v=3"></script>
 </body>
 </html>
